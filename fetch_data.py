@@ -9,19 +9,17 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-# ---- Settings: the only part you change for your own data ----------------
-
 URL = "https://disease.sh/v3/covid-19/countries"
 PARAMS = {}
-RECORDS_KEY = None                # the reply is already a list of records
+RECORDS_KEY = None                
 
-RENAME = {}                       # the column names are already short
+RENAME = {}                       
 KEEP = ["country", "continent", "cases", "deaths", "recovered", "tests", "population", "active"]
-MUST_HAVE = ["cases", "continent"]   # drop any row that is empty in these columns
+MUST_HAVE = ["cases", "continent"]   
 
 RAW_FILE = Path(__file__).parent / "DATA" / "raw.csv"
 
-# ---- The functions ----------------------------------------------------------
+
 
 
 def get_data(url, params):
