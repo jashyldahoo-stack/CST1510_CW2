@@ -4,6 +4,7 @@ pages/2_Dashboard.py - Week 11: numbers and charts about the data.
 
 import streamlit as st
 
+from app_model.country import Country
 from app_model.db import connect_database
 from app_model.records import get_all_records
 from app_model.session import require_login
@@ -51,3 +52,10 @@ right.bar_chart(df.groupby(category)[value].mean())
 
 st.subheader(f"Every row: {value}")
 st.line_chart(df[value].reset_index(drop=True))
+
+# death rate, using my Country class
+st.subheader("Death rate by country")
+name = st.selectbox("Choose a country", df["country"])
+row = df[df["country"] == name].iloc[0]
+country = Country(row["country"], row["cases"], row["deaths"])
+st.metric(f"Death rate in {country.name}", f"{country.death_rate()}%")
