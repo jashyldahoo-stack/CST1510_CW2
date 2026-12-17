@@ -1,8 +1,6 @@
 """
-users.py - Week 10: everything about users, now stored in the database.
-
-generate_hash and is_valid_hash are the Week 9 functions, unchanged.
-register_user and login_user keep the same shape: they return (True or False, message).
+users.py - everything about users, stored in the database.
+register_user and login_user return (True or False, message).
 """
 
 import sqlite3
@@ -10,7 +8,7 @@ import sqlite3
 import bcrypt
 
 
-# ---- passwords (Week 9) -----------------------------------------------------
+# ---- passwords --------------------------------------------------------------
 
 def generate_hash(password):
     """Turn a password into a bcrypt hash (returned as text)."""
@@ -22,7 +20,10 @@ def generate_hash(password):
 
 def is_valid_hash(password, hashed):
     """True if the password matches the stored hash."""
-    return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("utf-8"))
+    byte_password = password.encode("utf-8")
+    if len(byte_password) > 72:
+        return False
+    return bcrypt.checkpw(byte_password, hashed.encode("utf-8"))
 
 
 # ---- SQL: create, read, update, delete -------------------------------------
@@ -65,7 +66,7 @@ def delete_user(conn, username):
     conn.commit()
 
 
-# ---- register and log in (Week 9, now using the database) --------------------
+# ---- register and log in ----------------------------------------------------
 
 def register_user(conn, username, password):
     """Add a new user. Returns (True or False, a message)."""
@@ -74,6 +75,8 @@ def register_user(conn, username, password):
         return False, "Username cannot be empty."
     if len(password) < 8:
         return False, "Password must be at least 8 characters."
+    if len(password.encode("utf-8")) > 72:
+        return False, "Password is too long (maximum 72 bytes)."
     try:
         add_user(conn, username, generate_hash(password))
     except sqlite3.IntegrityError:          # the UNIQUE rule on username
@@ -90,7 +93,7 @@ def login_user(conn, username, password):
 
 
 def migrate_users_file(conn, path):
-    """Copy the users from the Week 9 users.txt into the database. Returns how many were added."""
+    """Copy the users from the old users.txt into the database. Returns how many were added."""
     if not path.exists():
         return 0
     added = 0
